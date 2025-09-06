@@ -1,0 +1,160 @@
+<mat-card class="test-configuration-card">
+  <mat-card-content>
+    <!-- Header Section -->
+    <div class="header-section">
+      <div class="icon-container">
+        <mat-icon class="config-icon">settings</mat-icon>
+      </div>
+      <h1 class="title">Test Configuration</h1>
+      <p class="description">Configure your test parameters and start automated testing</p>
+    </div>
+
+    <!-- Form Section -->
+    <form class="configuration-form">
+      <!-- GitLab Configuration -->
+      <div class="form-group" *ngIf="!gitlabConfigured">
+        <label class="form-label">
+          <mat-icon class="label-icon">settings</mat-icon>
+          GitLab Configuration
+        </label>
+        <div class="config-section">
+          <mat-form-field appearance="outline" class="full-width">
+            <input matInput placeholder="GitLab URL (e.g., https://gitlab.com)" 
+                   [(ngModel)]="gitlabUrl" name="gitlabUrl">
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="full-width">
+            <input matInput placeholder="Access Token" 
+                   [(ngModel)]="gitlabToken" name="gitlabToken" type="password">
+          </mat-form-field>
+          <button mat-raised-button color="primary" (click)="configureGitLab()" 
+                  [disabled]="isLoading">
+            <mat-icon>cloud</mat-icon>
+            Configure GitLab
+          </button>
+        </div>
+      </div>
+
+      <!-- Repository Selection -->
+      <div class="form-group" *ngIf="gitlabConfigured">
+        <label class="form-label">
+          <mat-icon class="label-icon">cloud</mat-icon>
+          Select Repository
+        </label>
+        <div class="select-container">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-select [(ngModel)]="selectedService" name="service" 
+                       placeholder="Choose a repository..." (selectionChange)="onRepositoryChange()">
+              <mat-option *ngFor="let repo of repositories" [value]="repo.id.toString()">
+                {{ repo.name }} ({{ repo.path }})
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+          <mat-icon class="select-arrow">expand_more</mat-icon>
+        </div>
+        <div class="loading-indicator" *ngIf="isLoading">
+          <mat-spinner diameter="20"></mat-spinner>
+          <span>Loading repositories...</span>
+        </div>
+      </div>
+
+      <!-- Master Branch Name -->
+      <div class="form-group">
+        <label class="form-label">
+          <mat-icon class="label-icon">account_tree</mat-icon>
+          Master Branch Name
+        </label>
+        <mat-form-field appearance="outline" class="full-width">
+          <input matInput [(ngModel)]="masterBranchName" name="masterBranch" 
+                 placeholder="e.g., main, master, develop">
+        </mat-form-field>
+      </div>
+
+      <!-- Feature Branch Name -->
+      <div class="form-group">
+        <label class="form-label">
+          <mat-icon class="label-icon">account_tree</mat-icon>
+          Feature Branch Name
+        </label>
+        <mat-form-field appearance="outline" class="full-width">
+          <input matInput [(ngModel)]="featureBranchName" name="featureBranch" 
+                 placeholder="e.g., feature/new-functionality">
+        </mat-form-field>
+      </div>
+
+      <!-- Jira Configuration -->
+      <div class="form-group" *ngIf="!jiraConfigured">
+        <label class="form-label">
+          <mat-icon class="label-icon">settings</mat-icon>
+          Jira Configuration
+        </label>
+        <div class="config-section">
+          <mat-form-field appearance="outline" class="full-width">
+            <input matInput placeholder="Jira URL (e.g., https://company.atlassian.net)" 
+                   [(ngModel)]="jiraUrl" name="jiraUrl">
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="full-width">
+            <input matInput placeholder="Username" 
+                   [(ngModel)]="jiraUsername" name="jiraUsername">
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="full-width">
+            <input matInput placeholder="API Token" 
+                   [(ngModel)]="jiraToken" name="jiraToken" type="password">
+          </mat-form-field>
+          <button mat-raised-button color="primary" (click)="configureJira()" 
+                  [disabled]="isLoading">
+            <mat-icon>bug_report</mat-icon>
+            Configure Jira
+          </button>
+        </div>
+      </div>
+
+      <!-- Jira Ticket ID -->
+      <div class="form-group" *ngIf="jiraConfigured">
+        <label class="form-label">
+          <mat-icon class="label-icon">bug_report</mat-icon>
+          Jira Ticket ID
+        </label>
+        <mat-form-field appearance="outline" class="full-width">
+          <input matInput [(ngModel)]="jiraTicketId" name="jiraTicket" 
+                 placeholder="e.g., PROJ-1234" (input)="onJiraTicketChange()">
+        </mat-form-field>
+        <div class="loading-indicator" *ngIf="isLoading">
+          <mat-spinner diameter="20"></mat-spinner>
+          <span>Loading Jira issue...</span>
+        </div>
+        
+        <!-- Jira Issue Preview -->
+        <div class="issue-preview" *ngIf="jiraIssue">
+          <mat-card class="issue-card">
+            <mat-card-header>
+              <mat-card-title>{{ jiraIssue.key }}: {{ jiraIssue.summary }}</mat-card-title>
+              <mat-card-subtitle>
+                {{ jiraIssue.issue_type }} • {{ jiraIssue.priority }} • {{ jiraIssue.status }}
+              </mat-card-subtitle>
+            </mat-card-header>
+            <mat-card-content>
+              <p class="issue-description">{{ jiraIssue.description }}</p>
+            </mat-card-content>
+          </mat-card>
+        </div>
+      </div>
+
+      <!-- Start Test Button -->
+      <div class="button-container">
+        <button mat-raised-button class="start-test-button" 
+                (click)="onStartTest()" 
+                [disabled]="!selectedService || !featureBranchName || !jiraTicketId || isAnalyzing">
+          <mat-icon>play_arrow</mat-icon>
+          <span *ngIf="!isAnalyzing">Start Test</span>
+          <span *ngIf="isAnalyzing">Analyzing Changes...</span>
+        </button>
+        
+        <div class="progress-indicator" *ngIf="isAnalyzing || isGenerating">
+          <mat-spinner diameter="30"></mat-spinner>
+          <span *ngIf="isAnalyzing">Analyzing code changes...</span>
+          <span *ngIf="isGenerating">Generating tests...</span>
+        </div>
+      </div>
+    </form>
+  </mat-card-content>
+</mat-card>

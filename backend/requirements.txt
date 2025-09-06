@@ -1,0 +1,16 @@
+# Core API framework
+fastapi
+uvicorn[standard]
+
+# MCP integration essentials
+aiohttp
+python-dotenv
+
+# Git integration
+gitpython
+
+# HTTP requests
+requests
+
+# Basic utilities
+pydantic

@@ -1,0 +1,37 @@
+{
+  "servers": {
+    "cursor-mcp": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-cursor"],
+      "env": {
+        "CURSOR_API_KEY": "${CURSOR_API_KEY}"
+      },
+      "transport": "stdio"
+    },
+    "openai-mcp": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-openai"],
+      "env": {
+        "OPENAI_API_KEY": "${OPENAI_API_KEY}"
+      },
+      "transport": "stdio"
+    },
+    "filesystem-mcp": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem"],
+      "env": {
+        "ALLOWED_DIRECTORIES": "/tmp,/home/user/projects"
+      },
+      "transport": "stdio"
+    }
+  },
+  "default_server": "cursor-mcp",
+  "test_generation": {
+    "preferred_tools": [
+      "generate_test_code",
+      "create_test_suite",
+      "analyze_code_changes"
+    ],
+    "fallback_server": "openai-mcp"
+  }
+}

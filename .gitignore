@@ -1,0 +1,6 @@
+backend/.env
+*.env
+.venv/
+frontend/.angular/
+__pycache__/
+*.pyc

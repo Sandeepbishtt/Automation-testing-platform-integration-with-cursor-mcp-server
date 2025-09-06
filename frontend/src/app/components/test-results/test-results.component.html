@@ -1,0 +1,132 @@
+<div class="test-results-container">
+  <!-- Test Statistics Section -->
+  <section class="stats-section">
+    <div class="stats-grid">
+      <!-- Total Tests -->
+      <div class="stat-card">
+        <div class="stat-content">
+          <div class="stat-info">
+            <div class="stat-label">Total Tests</div>
+            <div class="stat-value">{{ testStats.total }}</div>
+          </div>
+          <div class="stat-icon">
+            <mat-icon>list</mat-icon>
+          </div>
+        </div>
+      </div>
+
+      <!-- Running Tests -->
+      <div class="stat-card">
+        <div class="stat-content">
+          <div class="stat-info">
+            <div class="stat-label">Running</div>
+            <div class="stat-value running">{{ testStats.running }}</div>
+          </div>
+          <div class="stat-icon running">
+            <mat-icon>sync</mat-icon>
+          </div>
+        </div>
+      </div>
+
+      <!-- Passed Tests -->
+      <div class="stat-card">
+        <div class="stat-content">
+          <div class="stat-info">
+            <div class="stat-label">Passed</div>
+            <div class="stat-value passed">{{ testStats.passed }}</div>
+          </div>
+          <div class="stat-icon passed">
+            <mat-icon>check_circle</mat-icon>
+          </div>
+        </div>
+      </div>
+
+      <!-- Failed Tests -->
+      <div class="stat-card">
+        <div class="stat-content">
+          <div class="stat-info">
+            <div class="stat-label">Failed</div>
+            <div class="stat-value failed">{{ testStats.failed }}</div>
+          </div>
+          <div class="stat-icon failed">
+            <mat-icon>error</mat-icon>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Test Cases Section -->
+  <section class="test-cases-section">
+    <div class="test-cases-header">
+      <h2 class="section-title">Test Cases</h2>
+      <div class="filter-buttons">
+        <button 
+          class="filter-btn" 
+          [class.active]="selectedFilter === 'all'"
+          (click)="onFilterChange('all')">
+          All Tests
+        </button>
+        <button 
+          class="filter-btn running" 
+          [class.active]="selectedFilter === 'running'"
+          (click)="onFilterChange('running')">
+          <mat-icon>sync</mat-icon>
+          Running
+        </button>
+        <button 
+          class="filter-btn passed" 
+          [class.active]="selectedFilter === 'passed'"
+          (click)="onFilterChange('passed')">
+          <mat-icon>check_circle</mat-icon>
+          Passed
+        </button>
+        <button 
+          class="filter-btn failed" 
+          [class.active]="selectedFilter === 'failed'"
+          (click)="onFilterChange('failed')">
+          <mat-icon>error</mat-icon>
+          Failed
+        </button>
+      </div>
+    </div>
+
+    <div class="test-cases-list">
+      <div 
+        *ngFor="let testCase of getPaginatedTestCases()" 
+        class="test-case-card">
+        <div class="test-case-content">
+          <div class="test-case-info">
+            <div class="test-icon" [style.background-color]="getStatusBgColor(testCase.status)">
+              <mat-icon [style.color]="getStatusColor(testCase.status)">
+                {{ testCase.icon }}
+              </mat-icon>
+            </div>
+            <div class="test-details">
+              <h3 class="test-name">{{ testCase.name }}</h3>
+              <p class="test-description">{{ testCase.description }}</p>
+            </div>
+          </div>
+          <div class="test-status">
+            <span class="status-chip" [style.background-color]="getStatusBgColor(testCase.status)" [style.color]="getStatusColor(testCase.status)">
+              {{ testCase.status | titlecase }}
+            </span>
+            <span class="test-duration">{{ testCase.duration }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination-container">
+      <mat-paginator
+        [length]="totalItems"
+        [pageSize]="pageSize"
+        [pageSizeOptions]="pageSizeOptions"
+        [pageIndex]="currentPage"
+        (page)="onPageChange($event)"
+        showFirstLastButtons>
+      </mat-paginator>
+    </div>
+  </section>
+</div>
